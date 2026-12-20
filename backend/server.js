@@ -7,7 +7,12 @@ import { errorHandler, notFoundHandler } from './src/middlewares/errorHandler.js
 
 const app = express();
 
-app.use(cors());
+app.disable('x-powered-by');
+app.use(cors({ origin: false }));
+app.use((_req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
 // O limite é alto porque as fotos dos produtos viajam junto com os dados.
 app.use(express.json({ limit: '25mb' }));
 app.use('/api', routes);
