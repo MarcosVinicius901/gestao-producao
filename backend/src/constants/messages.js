@@ -1,0 +1,18 @@
+export const MESSAGES = {
+  invalidCredentials: 'E-mail, telefone ou senha incorretos. Confira e tente de novo.',
+  contactRequired: 'Informe pelo menos o telefone ou o e-mail.',
+  nameRequired: 'Informe o seu nome.',
+  passwordShort: 'Use pelo menos 6 letras ou números.',
+  termsRequired: 'É preciso aceitar os Termos de Uso.',
+  phoneInUse: 'Este telefone já está cadastrado.',
+  emailInUse: 'Este e-mail já está cadastrado.',
+  userNotFound: 'Não encontramos essa conta.',
+  codeInvalid: 'Código incorreto ou vencido. Peça um novo código.',
+  resetTokenInvalid: 'Pedido vencido. Comece de novo a recuperação da senha.',
+  currentPasswordWrong: 'A senha atual não confere.',
+  unauthorized: 'Entre na sua conta para continuar.',
+  tokenInvalid: 'Sua sessão venceu. Entre de novo.',
+  notFound: 'Não encontrado.',
+  serverError: 'Algo deu errado. Tente de novo em alguns minutos.',
+  invalidPayload: 'Dados inválidos.',
+};

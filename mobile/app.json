@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Gestão da Produção",
+    "slug": "gestao-da-producao",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {"backgroundColor": "#2A0768"},
+    "android": {"package": "br.com.gestaoproducao.app"},
+    "ios": {"bundleIdentifier": "br.com.gestaoproducao.app"},
+    "plugins": ["expo-sqlite"]
+  }
+}
