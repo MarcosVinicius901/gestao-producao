@@ -25,10 +25,10 @@ export const userRepository = {
 
   async create(user) {
     await query(
-      `INSERT INTO users (id, name, phone, email, password_hash, photo, accepted_terms_at, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO users (id, name, phone, email, password_hash, photo, business_name, accepted_terms_at, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [user.id, user.name, user.phone, user.email, user.password_hash, user.photo ?? null,
-        user.accepted_terms_at, user.created_at, user.updated_at],
+        user.business_name, user.accepted_terms_at, user.created_at, user.updated_at],
     );
   },
 

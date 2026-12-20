@@ -14,6 +14,8 @@ export const errorHandler = (error, _req, res, _next) => {
   if (error?.type === 'entity.parse.failed') {
     return res.status(400).json({ error: { code: 'INVALID_JSON', message: MESSAGES.invalidPayload } });
   }
-  console.error(error);
+  if (error.code === 'ER_DUP_ENTRY')
+    return res.status(409).json({ error: { code: 'DUPLICATE', message: 'Cadastro já existente.' } });
+  console.error(error.code || error.name);
   return res.status(500).json({ error: { code: 'SERVER_ERROR', message: MESSAGES.serverError } });
 };

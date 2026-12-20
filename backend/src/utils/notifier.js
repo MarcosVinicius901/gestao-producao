@@ -1,16 +1,16 @@
 import { env } from '../config/environment.js';
-import { STRINGS } from '../constants/strings.js';
 
-/**
- * Envio do código de recuperação de senha.
- * Para produção, troque o conteúdo desta função pelo seu provedor de SMS ou e-mail
- * (Twilio, Zenvia, AWS SNS, SendGrid, etc.).
- */
-export const sendResetCode = async ({ email, phone }, code) => {
-  const destino = email || phone;
-  if (env.resetCodeDebug) {
-    console.log(`[DEV] Código de recuperação para ${destino}: ${code}`);
-  } else {
-    console.warn(`Nenhum provedor de envio configurado. ${STRINGS.resetCodeText('******')} -> ${destino}`);
-  }
-};
+export async function sendResetCode({ email, phone }, code) {
+  if (env.resetCodeDebug) return;
+  const response = await fetch(process.env.RESET_WEBHOOK_URL, {
+    method: 'POST',
+    redirect: 'error',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer ' + process.env.RESET_WEBHOOK_TOKEN,
+    },
+    body: JSON.stringify({ email, phone, code }),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) throw new Error('Delivery failed');
+}

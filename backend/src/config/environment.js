@@ -14,12 +14,12 @@ export const env = {
   },
   jwt: {
     secret: process.env.JWT_SECRET || 'dev-secret-nao-use-em-producao',
-    expiresIn: process.env.JWT_EXPIRES_IN || '90d',
+    expiresIn: process.env.JWT_EXPIRES_IN || '12h',
   },
   autoMigrate: (process.env.AUTO_MIGRATE ?? 'true') === 'true',
-  resetCodeDebug: !isProduction && (process.env.RESET_CODE_DEBUG ?? 'true') === 'true',
+  resetCodeDebug: !isProduction && (process.env.RESET_CODE_DEBUG ?? 'false') === 'true',
 };
 
-if (isProduction && env.jwt.secret.startsWith('dev-secret')) {
+if (isProduction && (env.jwt.secret.startsWith('troque-') || env.jwt.secret.length < 32 || env.jwt.secret.startsWith('dev-secret'))) {
   throw new Error('Defina JWT_SECRET no arquivo .env antes de rodar em produção.');
 }

@@ -34,6 +34,7 @@ export const authService = {
     const user = {
       id: randomUUID(),
       name: data.name,
+      business_name: data.business_name,
       phone: data.phone,
       email: data.email,
       password_hash: await bcrypt.hash(data.password, 10),
@@ -60,6 +61,8 @@ export const authService = {
   },
 
   async updateProfile(userId, fields) {
+    const profile = { ...await this.getProfile(userId), ...fields };
+    if (!profile.email && !profile.phone) throw new AppError(MESSAGES.contactRequired, 422, 'CONTACT_REQUIRED');
     if (fields.email && fields.email !== (await userRepository.findById(userId))?.email) {
       const other = await userRepository.findByEmail(fields.email);
       if (other && other.id !== userId) throw new AppError(MESSAGES.emailInUse, 409, 'EMAIL_IN_USE');
@@ -73,6 +76,8 @@ export const authService = {
   },
 
   async requestResetCode({ login }) {
+    if (!env.resetCodeDebug && !(process.env.RESET_WEBHOOK_URL?.startsWith('https://') && process.env.RESET_WEBHOOK_TOKEN))
+      throw new AppError('Recuperação de senha indisponível. Contate o suporte.', 503, 'DELIVERY_UNAVAILABLE');
     const user = await findUserByLogin(login);
     // Não revela se a conta existe: a resposta é sempre a mesma.
     const response = { sent: true };

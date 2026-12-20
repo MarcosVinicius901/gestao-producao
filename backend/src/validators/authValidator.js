@@ -22,8 +22,11 @@ export const validateRegister = (body = {}) => {
     throw new AppError('Confira o telefone digitado (com DDD).', 422, 'PHONE_INVALID');
   }
   assertPassword(body.password);
-  if (!body.accepted_terms) throw new AppError(MESSAGES.termsRequired, 422, 'TERMS_REQUIRED');
-  return { name, email: email || null, phone: phone || null, password: body.password, photo: body.photo ?? null };
+  if (body.accepted_terms !== true) throw new AppError(MESSAGES.termsRequired, 422, 'TERMS_REQUIRED');
+  const business_name = String(body.business_name ?? '').trim() || null;
+  if (name.length > 160 || business_name?.length > 160 || email?.length > 190)
+    throw new AppError('Nome ou e-mail muito longo.', 422, 'INVALID_LENGTH');
+  return { name, business_name, email: email || null, phone: phone || null, password: body.password, photo: typeof body.photo === 'string' ? body.photo : null };
 };
 
 export const validateLogin = (body = {}) => {
@@ -59,7 +62,9 @@ export const validateProfile = (body = {}) => {
   const allowed = ['name', 'phone', 'email', 'photo', 'kind', 'business_name', 'community', 'city', 'state'];
   for (const key of allowed) {
     if (body[key] === undefined) continue;
-    fields[key] = body[key] === '' ? null : body[key];
+    if (body[key] !== null && typeof body[key] !== 'string')
+      throw new AppError('Campo inválido.', 422, 'INVALID_FIELD');
+    fields[key] = body[key]?.trim() || null;
   }
   if (body.produces !== undefined) {
     fields.produces = Array.isArray(body.produces) ? body.produces.join(',') : String(body.produces || '');
@@ -67,7 +72,14 @@ export const validateProfile = (body = {}) => {
   if (fields.name !== undefined && !String(fields.name ?? '').trim()) {
     throw new AppError(MESSAGES.nameRequired, 422, 'NAME_REQUIRED');
   }
-  if (fields.phone) fields.phone = normalizePhone(fields.phone);
+  if (fields.phone) fields.phone = normalizePhone(fields.phone) || null;
+  const lengths = { name: 160, business_name: 160, city: 120, email: 190, kind: 40, produces: 255, community: 160 };
+  if (Object.entries(lengths).some(([key, limit]) => fields[key]?.length > limit))
+    throw new AppError('Campo acima do limite de caracteres.', 422, 'INVALID_LENGTH');
   if (fields.email) fields.email = normalizeEmail(fields.email);
+  if ((fields.email && !EMAIL_REGEX.test(fields.email)) ||
+      (fields.phone && !/^\d{10,13}$/.test(fields.phone)) ||
+      (fields.state && !/^[A-Za-z]{2}$/.test(fields.state)))
+    throw new AppError('Confira o contato e a UF.', 422, 'INVALID_PROFILE');
   return fields;
 };
