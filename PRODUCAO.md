@@ -1,0 +1,10 @@
+# Implantação do DecoraCerto
+
+Use a pasta gestao-producao e Docker Compose. O arquivo compose.production.yml cria uma instância MySQL separada e mantém o volume dados. Não execute down -v em um ambiente com registros. O docker-compose.yml original é de desenvolvimento.
+
+1. Copie .env.example da raiz para .env e defina valores aleatórios independentes para DB_PASSWORD, MYSQL_ROOT_PASSWORD e JWT_SECRET. Gere cada um com `node -p "require('node:crypto').randomBytes(48).toString('hex')"`. Guarde em um gerenciador de segredos e restrinja a leitura do arquivo.
+2. Para recuperação de senha configure RESET_WEBHOOK_URL e RESET_WEBHOOK_TOKEN. O serviço precisa aceitar POST HTTPS com Bearer e JSON contendo email, phone e code, entregar por e-mail ou SMS e responder 2xx. Sem configuração a recuperação fica indisponível. Teste entrega e expiração com uma conta controlada.
+3. Execute `docker compose -f compose.production.yml config --quiet` e `docker compose -f compose.production.yml up -d --build --wait`. A API migra as tabelas ao iniciar. Verifique `curl -f http://127.0.0.1:3333/api/ready`.
+4. Configure o proxy reverso do servidor com certificado HTTPS válido, encaminhando /api/ para 127.0.0.1:3333 sem remover /api. Limite requisições de autenticação e cadastro por origem, aceite corpos de até 25 MB e não registre senhas, tokens ou corpos. Restrinja o acesso externo ao banco. Teste /api/ready pelo domínio público.
+5. Configure o front conforme Projeto_estagio/README.md. Antes de abrir cadastros, valide os textos de privacidade, os canais de suporte, a exclusão da conta e a política de retenção. Agende backups criptografados fora do servidor e teste restauração em banco separado. Monitore falhas da API e o tamanho dos registros.
+6. Em homologação, valide com dois aparelhos a criação de contas independentes, venda, cancelamento, recebimento, fotos, conexão interrompida e conflito de revisões. Use uma instância nova para a operação real. Para atualizar instalações existentes, faça backup e teste as migrações antes de trocar a versão.

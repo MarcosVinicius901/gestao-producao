@@ -1,3 +1,5 @@
+> DecoraCerto / Projeto_estagio: [Guia de producao](PRODUCAO.md).
+
 # Gestão da Produção — para Mulheres Campesinas
 
 Aplicativo mobile **Offline-First** feito 100% em **JavaScript (ES6+)**, seguindo as telas do modelo (`Aplicativo_Gestao_da_Producao_-_Telas_editaveis.pptx`) e a especificação técnica.
