@@ -209,3 +209,10 @@ CREATE TABLE IF NOT EXISTS `transactions` (
   PRIMARY KEY (`user_id`, `id`),
   KEY `idx_transactions_sync` (`user_id`, `synced_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS company_state (
+  user_id CHAR(36) PRIMARY KEY,
+  revision BIGINT UNSIGNED NOT NULL,
+  payload JSON NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -7,6 +7,12 @@ export const migrate = async () => {
   await ensureDatabase();
   const pool = getPool();
   await pool.query(USERS_TABLE_SQL);
+  await pool.query(`CREATE TABLE IF NOT EXISTS company_state (
+  user_id CHAR(36) PRIMARY KEY,
+  revision BIGINT UNSIGNED NOT NULL,
+  payload JSON NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
   await pool.query(PASSWORD_RESETS_TABLE_SQL);
   for (const table of SYNC_TABLE_NAMES) {
     await pool.query(buildCreateTableSql(table));
